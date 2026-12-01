@@ -31,6 +31,21 @@ app.get('/api/health', (_req: Request, res: Response) => {
   res.status(200).json({ success: true, service: 'karyakram-ai-api' });
 });
 
+/** Readiness reports whether the server-side AI dependency is configured without exposing its value. */
+app.get('/api/ready', (_req: Request, res: Response) => {
+  const geminiConfigured = Boolean(
+    process.env.GEMINI_API_KEY &&
+    process.env.GEMINI_API_KEY !== 'MY_GEMINI_API_KEY'
+  );
+  res.status(geminiConfigured ? 200 : 503).json({
+    ready: geminiConfigured,
+    service: 'karyakram-ai-api',
+    dependencies: {
+      gemini: { configured: geminiConfigured },
+    },
+  });
+});
+
 // Ensure persistent data directory exists
 if (!fs.existsSync(DATA_DIR)) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
