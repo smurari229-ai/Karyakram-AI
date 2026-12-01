@@ -23,15 +23,6 @@ const PORT = 3000;
 const DATA_DIR = process.env.VERCEL ? path.join('/tmp', 'karyakram-ai') : path.resolve(process.cwd(), 'data');
 const MEMORY_FILE = path.join(DATA_DIR, 'agent_memory.json');
 
-// Initialize Gemini SDK with telemetry header
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY || 'AIza-free-tier-placeholder',
-  httpOptions: {
-    headers: {
-      'User-Agent': 'aistudio-build',
-    },
-  },
-});
 
 app.use(express.json({ limit: '10mb' }));
 
@@ -517,6 +508,14 @@ Perform this step and provide:
 1. Tool action summary
 2. Verification evidence
 Return output in clean concise text.`;
+            const ai = new GoogleGenAI({
+              apiKey: process.env.GEMINI_API_KEY,
+              httpOptions: {
+                headers: {
+                  'User-Agent': 'aistudio-build',
+                },
+              },
+            });
             const geminiResponse = await ai.models.generateContent({
               model: 'gemini-3.8-flash',
               contents: prompt,
